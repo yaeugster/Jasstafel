@@ -2,6 +2,7 @@
 import { lade, sichere } from './speicher.js';
 import { neuesSpiel } from './regeln/schieber.js';
 import { hinweis } from './ui.js';
+import { starteOffline } from './offline.js';
 import { zeigeStart } from './ansicht-start.js';
 import { zeigeNeuesSpiel } from './ansicht-neu.js';
 import { zeigeTafel, oeffneEntwurf } from './ansicht-tafel.js';
@@ -92,3 +93,8 @@ new ResizeObserver(([e]) => {
 app.zeige(app.zustand.ansicht === 'tafel' ? 'tafel' : 'start');
 if (geladen.beschaedigt) hinweis('Der gespeicherte Stand war nicht lesbar. Bitte lade eine Sicherung.', { lang: true });
 if (app.zustand.ansicht === 'tafel') oeffneEntwurf(app);
+
+starteOffline((neu) => {
+  if (app.zustand.ansicht === 'start') app.zeichne();
+  else if (neu && !document.querySelector('dialog[open]')) hinweis('Neue Fassung bereit: auf der Startseite laden', { lang: true });
+});

@@ -2,6 +2,7 @@
 import { h, frage, hinweis, taste } from './ui.js';
 import { seite } from './seite.js';
 import { berechne } from './regeln/schieber.js';
+import { gespeicherteFassung, ladeNeueFassung, neueFassungBereit } from './offline.js';
 import { alsSicherung, ausSicherung } from './speicher.js';
 
 const datum = (s) => new Date(s.begonnen).toLocaleDateString('de-CH', { day: 'numeric', month: 'long', year: 'numeric' });
@@ -75,8 +76,15 @@ function ladeSicherung(app) {
 export function zeigeStart(app) {
   const laufend = app.spiel && !app.spiel.abgeschlossen ? app.spiel : null;
   const andere = app.zustand.spiele.filter((s) => s !== laufend);
+  const fassung = h('p', { class: 'leise', style: 'margin-top:26px' });
+  gespeicherteFassung().then((f) => {
+    fassung.textContent = f ? `Läuft auch ohne Internet. Fassung ${f}` : '';
+  });
   seite(
     h('h1', {}, 'Jasstafel'),
+    neueFassungBereit() && h('div', { class: 'stapel', style: 'margin-bottom:12px' },
+      h('p', {}, 'Eine neue Fassung ist bereit. Deine Spiele bleiben erhalten.'),
+      taste('Neue Fassung laden', ladeNeueFassung, 'breit')),
     h('div', { class: 'stapel' },
       laufend && [taste('Weiterspielen', () => app.zeige('tafel'), 'haupt breit'), karte(app, laufend)],
       taste('Neuer Schieber', () => app.zeige('neu'), laufend ? 'breit' : 'haupt breit')),
@@ -86,5 +94,6 @@ export function zeigeStart(app) {
     h('div', { class: 'zwei' },
       taste('Speichern', () => speichereSicherung(app), '', { disabled: app.zustand.spiele.length === 0 }),
       taste('Laden', () => ladeSicherung(app))),
+    fassung,
   );
 }
